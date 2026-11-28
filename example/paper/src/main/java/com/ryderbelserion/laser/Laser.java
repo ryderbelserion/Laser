@@ -6,6 +6,7 @@ import com.ryderbelserion.laser.core.objects.keys.LaserKey;
 import com.ryderbelserion.laser.paper.PaperCommandRegistry;
 import com.ryderbelserion.laser.resolvers.PlayerResolver;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,8 +21,11 @@ public class Laser extends JavaPlugin {
 
         contextRegistry.register(new PlayerResolver());
 
-        commandManager.registerSuggestion(LaserKey.of("amount"), context -> {
-            if (context.sender().getSender().hasPermission("laser.admin")) {
+        commandManager.registerSuggestion(LaserKey.of("amount"), builder -> {
+            final CommandSourceStack stack = builder.sender();
+            final CommandSender sender = stack.getSender();
+
+            if (sender.hasPermission("laser.admin")) {
                 final List<Integer> values = new ArrayList<>();
 
                 for (int count = 1; count < 100; count++) {

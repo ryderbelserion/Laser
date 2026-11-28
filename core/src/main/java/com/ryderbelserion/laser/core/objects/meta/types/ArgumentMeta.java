@@ -23,6 +23,7 @@ import java.lang.reflect.Parameter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 @NullMarked
 public class ArgumentMeta<CS, S extends Audience> {
@@ -81,9 +82,11 @@ public class ArgumentMeta<CS, S extends Audience> {
         this.isGreedy = parameter.isAnnotationPresent(GreedyString.class);
 
         this.argument.suggests((context, builder) -> {
-            final String values = builder.getRemaining();
-            final SuggestionSource<CS> source = new SuggestionSource<>(context.getSource(), values);
-            final String lowercase = values.toLowerCase(Locale.ROOT);
+            final SuggestionSource<CS> source = new SuggestionSource<>(context.getInput(), context, context.getSource());
+
+            final String input = builder.getRemaining();
+
+            final String lowercase = input.toLowerCase(Locale.ROOT);
 
             for (final Object value : values(contextRegistry, source)) {
                 if (value instanceof Integer number) {
