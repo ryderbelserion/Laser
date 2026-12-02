@@ -11,6 +11,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.ryderbelserion.laser.core.CommandRegistry;
 import com.ryderbelserion.laser.core.ContextRegistry;
+import com.ryderbelserion.laser.core.api.annotations.ArgName;
 import com.ryderbelserion.laser.core.api.annotations.other.Suggestion;
 import com.ryderbelserion.laser.core.api.annotations.other.args.GreedyString;
 import com.ryderbelserion.laser.core.objects.arguments.ArgumentResolver;
@@ -39,10 +40,16 @@ public class ArgumentMeta<CS, S extends Audience> {
     private final Class<?> type;
 
     public ArgumentMeta(final CommandRegistry<CS, S> commandRegistry, final ContextRegistry<CS> contextRegistry, final Parameter parameter) {
+        if (parameter.isAnnotationPresent(ArgName.class)) {
+            this.argumentName = parameter.getAnnotation(ArgName.class).value();
+        } else { // eventually, we'll manually parse. we just have to ignore certain arguments later on somehow, too lazy to do it right now.
+            this.argumentName = parameter.getName();
+        }
+
         if (parameter.isAnnotationPresent(Suggestion.class)) {
             final Suggestion suggestion = parameter.getAnnotation(Suggestion.class);
 
-            this.suggestionKey = LaserKey.of(this.argumentName = suggestion.name());
+            this.suggestionKey = LaserKey.of(suggestion.name());
 
             for (final String line : suggestion.values()) {
                 if (line.isBlank()) {
@@ -53,9 +60,8 @@ public class ArgumentMeta<CS, S extends Audience> {
             }
 
             this.type = suggestion.type();
-        } else { // eventually, we'll manually parse. we just have to ignore certain arguments later on somehow, too lazy to do it right now.
-            this.suggestionKey = null;
-            this.argumentName = parameter.getName();
+        } else {
+            this.suggestionKey = LaserKey.of(this.argumentName);
             this.type = parameter.getType();
         }
 
