@@ -56,7 +56,7 @@ public abstract class AbstractProcessor<CS, S extends Audience> {
                 .toList().getFirst());
     }
 
-    protected @NonNull final List<LeafCommandProcessor<CS,S>> leaf(@NonNull final Method[] methods) {
+    protected @NonNull final List<LeafCommandProcessor<CS,S>> leaf(@NonNull final Object instance, @NonNull final Method[] methods) {
         return Arrays.stream(methods)
                 .filter(insect -> insect.isAnnotationPresent(Leaf.class))
                 .filter(insect -> {
@@ -64,8 +64,12 @@ public abstract class AbstractProcessor<CS, S extends Audience> {
 
                     return !Modifier.isStatic(modifiers) && Modifier.isPublic(modifiers);
                 })
-                .map(method -> new LeafCommandProcessor<>(this.commandRegistry, this.contextRegistry, this.extension, this.object, this.logger, method))
+                .map(method -> new LeafCommandProcessor<>(this.commandRegistry, this.contextRegistry, this.extension, instance, this.logger, method))
                 .toList();
+    }
+
+    protected @NonNull final List<LeafCommandProcessor<CS,S>> leaf(@NonNull final Method[] methods) {
+        return leaf(this.object, methods);
     }
 
     public abstract @NonNull LiteralArgumentBuilder<CS> literal();

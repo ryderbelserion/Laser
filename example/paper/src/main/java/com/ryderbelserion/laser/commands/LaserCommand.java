@@ -1,5 +1,6 @@
 package com.ryderbelserion.laser.commands;
 
+import com.ryderbelserion.laser.commands.types.ReloadCommand;
 import com.ryderbelserion.laser.commands.types.SubCommand;
 import com.ryderbelserion.laser.core.api.AbstractCommand;
 import com.ryderbelserion.laser.core.api.annotations.Flower;
@@ -17,6 +18,8 @@ public class LaserCommand extends AbstractCommand {
 
     public LaserCommand() {
         addBranch(new SubCommand());
+
+        addBranch(new ReloadCommand());
     }
 
     @Flower

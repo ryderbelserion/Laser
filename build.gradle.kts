@@ -3,4 +3,4 @@ plugins {
 }
 
 rootProject.group = "com.ryderbelserion.laser"
-rootProject.version = "1.6.0"
+rootProject.version = "1.7.0"

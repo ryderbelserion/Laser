@@ -71,7 +71,11 @@ public class TreeCommandProcessor<CS, S extends Audience> extends AbstractProces
         for (final Object branch : this.command.getBranches()) {
             final Class<?> klass = branch.getClass();
 
-            if (!klass.isAnnotationPresent(Branch.class)) continue;
+            if (!klass.isAnnotationPresent(Branch.class)) {
+                leaf(branch, klass.getDeclaredMethods()).forEach(leaf -> leaf.build(this.literal)); // process leaf commands if it's not a branch class.
+
+                continue;
+            }
 
             final BranchCommandProcessor<CS, S> processor = new BranchCommandProcessor<>(
                     this.commandRegistry,
